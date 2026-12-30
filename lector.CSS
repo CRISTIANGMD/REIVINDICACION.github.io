@@ -1,0 +1,654 @@
+.lector-capitulo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #050d1b;
+  color: #f2f2ee;
+  --pesadilla: 0;
+}
+.lector-capitulo[hidden] { display: none; }
+.lector-escenario {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lector-fondo, .lector-efecto {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+#lector-sueno {
+  background-image: url('assets/historia/capitulo1/Acto1_Jardin_sueno.webp');
+}
+#lector-pesadilla {
+  background-image: url('assets/historia/capitulo1/Acto1_Jardin_pesadilla.webp');
+  opacity: var(--pesadilla);
+}
+#lector-destellos {
+  background-image: url('assets/historia/capitulo1/Acto1_Destellos.webp');
+  opacity: calc((1 - var(--pesadilla)) * .3);
+  animation: lector-resplandor 3s ease-in-out infinite alternate;
+}
+#lector-niebla {
+  background-image: url('assets/historia/capitulo1/Acto1_Niebla_azulina.webp');
+  opacity: calc(var(--pesadilla) * .35);
+  animation: lector-bruma 6s ease-in-out infinite alternate;
+}
+@keyframes lector-resplandor {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.06); }
+}
+@keyframes lector-bruma {
+  from { transform: scale(1.1) translateX(-2%); }
+  to { transform: scale(1.1) translateX(2%); }
+}
+.lector-capitulo.sin-movimiento .lector-efecto {
+  animation: none;
+}
+.lector-escenario::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 9, 20, .25);
+}
+.lector-barra, .lector-paginas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: rgba(3, 9, 20, .68);
+}
+.lector-controles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.lector-capitulo button {
+  border: 0;
+  background: transparent;
+  color: #deebff;
+  padding: 8px;
+}
+.lector-contenido {
+  overflow-y: auto;
+  padding: 30px 16px 48px;
+}
+.lector-contenido h2, #lector-texto {
+  max-width: 780px;
+  margin: 0 auto;
+}
+.lector-contenido h2 {
+  text-align: center;
+  margin-bottom: 24px;
+}
+#lector-texto {
+  background: rgba(4, 13, 25, .70);
+  border-radius: 12px;
+  padding: clamp(18px, 4vw, 40px);
+  font-family: Georgia, serif;
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.8;
+}
+#lector-texto p { margin: 0 0 1.2em; }
+@media (max-width: 650px) {
+  .lector-barra { flex-wrap: wrap; padding: 8px; }
+  .lector-controles { justify-content: flex-start; }
+  .lector-contenido { padding: 18px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lector-efecto { animation: none; }
+}
+#lector-texto p { white-space: pre-wrap; }
+/* Fundido más suave solo en modo inmersivo */
+.lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-pesadilla,
+.lector-capitulo:not(.modo-libro):not(.sin-movimiento) .lector-efecto {
+  transition: opacity 1.4s ease-out;
+}
+
+/* Movimiento OFF: quitar destellos y niebla */
+.lector-capitulo.sin-movimiento .lector-efecto {
+  display: none;
+}
+
+/* Desplazamiento ambiental suave */
+@keyframes lector-resplandor {
+  from { transform: scale(1.04) translate(-1%, -.5%); }
+  to { transform: scale(1.07) translate(1%, .5%); }
+}
+@keyframes lector-bruma {
+  from { transform: scale(1.12) translateX(-4%); }
+  to { transform: scale(1.12) translateX(4%); }
+}
+#lector-destellos {
+  opacity: calc((1 - var(--pesadilla)) * .75);
+}
+#lector-niebla {
+  opacity: calc(var(--pesadilla) * .75);
+}
+#lector-texto {
+  background: transparent;
+  font-size: clamp(20px, 2vw, 26px);
+  text-shadow: 0 2px 5px #000, 0 0 12px #000;
+}
+.lector-escenario::after {
+  background: radial-gradient(ellipse at center,
+    rgba(3, 9, 20, .58) 0%,
+    rgba(3, 9, 20, .32) 50%,
+    rgba(3, 9, 20, .10) 100%);
+}
+.lector-contenido h2 {
+  font-size: clamp(26px, 2.8vw, 36px);
+}
+/* Personajes del lector */
+#lector-personajes {
+  display: none;
+}
+
+#lector-personajes[hidden] {
+  display: none !important;
+}
+
+@media (min-width: 1000px) {
+  #lector-personajes:not([hidden]) {
+    display: block;
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 42vw;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .lector-grupo {
+    position: absolute;
+    inset: 0;
+  }
+
+  .lector-grupo-sueno {
+    opacity: calc(1 - var(--pesadilla, 0));
+  }
+
+  .lector-grupo-pesadilla {
+    opacity: var(--pesadilla, 0);
+  }
+
+  .lector-personaje {
+    position: absolute;
+    bottom: -2%;
+    height: 88%;
+    width: auto;
+    max-width: none;
+    transform: translateX(-50%);
+    animation: lector-vaiven 6s ease-in-out infinite;
+  }
+
+  .lector-lucy { left: 32%; }
+  .lector-gabriel { left: 70%; animation-delay: -3s; }
+
+  #lector-capitulo:not(.modo-libro):not(.sin-movimiento) .lector-grupo {
+    transition: opacity 1.4s ease-out;
+  }
+
+  #lector-capitulo.sin-movimiento .lector-personaje {
+    animation: none;
+  }
+
+  /* Desplazar la lectura ligeramente a la izquierda */
+  #lector-capitulo:has(#lector-personajes:not([hidden])) #lector-texto,
+  #lector-capitulo:has(#lector-personajes:not([hidden])) #lector-contenido > h2,
+  #lector-capitulo:has(#lector-personajes:not([hidden])) #lector-paginas {
+    position: relative;
+    left: -10vw;
+    max-width: min(54vw, 780px);
+    margin-inline: auto;
+  }
+}
+
+@keyframes lector-vaiven {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lector-personaje { animation: none !important; }
+}
+/* Sueño */
+.lector-grupo-sueno .lector-lucy {
+  height: 99%;
+  left: 40%;
+  bottom: -5%;
+}
+
+.lector-grupo-sueno .lector-gabriel {
+  height: 99%;
+  left: 70%;
+  bottom: -5%;
+}
+
+/* Pesadilla */
+.lector-grupo-pesadilla .lector-lucy {
+  height: 90%;
+  left: 32%;
+  bottom: -5%;
+}
+
+.lector-grupo-pesadilla .lector-gabriel {
+  height: 99%;
+  left: 70%;
+  bottom: -5%;
+}
+.lector-lucy {
+  z-index: 2;
+}
+
+.lector-gabriel {
+  z-index: 1;
+}
+/* Acto 2: escenarios nuevos */
+#lector-capitulo {
+  --amanecer: 0;
+  --anochecer: 0;
+}
+
+#lector-amanecer {
+  background-image: url('assets/historia/capitulo1/Acto2_Capital_Amanecer.webp');
+  opacity: var(--amanecer);
+}
+
+#lector-anochecer {
+  background-image: url('assets/historia/capitulo1/Acto2_Capital_Anochecer.webp');
+  opacity: var(--anochecer);
+}
+
+/* Mostrar únicamente los personajes de la escena */
+.lector-grupo-sueno {
+  opacity: calc((1 - var(--pesadilla)) * (1 - var(--amanecer)));
+}
+.lector-grupo-pesadilla {
+  opacity: calc(var(--pesadilla) * (1 - var(--amanecer)));
+}
+.lector-grupo-amanecer {
+  opacity: calc(var(--amanecer) * (1 - var(--anochecer)));
+}
+.lector-grupo-anochecer {
+  opacity: var(--anochecer);
+}
+
+/* Fundido de los dos fondos nuevos */
+#lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-amanecer,
+#lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-anochecer {
+  transition: opacity 1.4s ease-out;
+}
+
+/* Posiciones iniciales para PC */
+@media (min-width: 1000px) {
+  .lector-caminata {
+    height: 110%;
+    left: 60%;
+    bottom: -18%;
+  }
+  .lector-recuerdo {
+    height: 80%;
+    left: 58%;
+    bottom: -5%;
+  }
+}
+.lector-escenario { background: #000; }
+#lector-jardin {
+  position: absolute;
+  inset: 0;
+  opacity: var(--jardin-visible, 1);
+}
+.lector-grupo-sueno {
+  opacity: calc((1 - var(--pesadilla)) * var(--jardin-visible, 1));
+}
+.lector-grupo-pesadilla {
+  opacity: calc(var(--pesadilla) * var(--jardin-visible, 1));
+}
+#lector-capitulo {
+  --duxem-entrada: 0;
+  --duxem-comercial: 0;
+  --duxem-refugio: 0;
+}
+
+/* Fondos de Duxem */
+#lector-duxem-entrada {
+  background-image: url('assets/historia/capitulo1/Acto3_Duxem_Entrada.webp');
+  opacity: var(--duxem-entrada);
+}
+#lector-duxem-comercial {
+  background-image: url('assets/historia/capitulo1/Acto3_Duxem_Comercial.webp');
+  opacity: var(--duxem-comercial);
+}
+#lector-duxem-refugio {
+  background-image: url('assets/historia/capitulo1/Acto3_Duxem_Refugio.webp');
+  opacity: var(--duxem-refugio);
+}
+
+/* Cambios de personajes */
+.lector-grupo-anochecer {
+  opacity: calc(var(--anochecer) * (1 - var(--duxem-entrada)));
+}
+.lector-grupo-duxem-entrada {
+  opacity: calc(var(--duxem-entrada) * (1 - var(--duxem-comercial)));
+}
+.lector-grupo-duxem-comercial {
+  opacity: calc(var(--duxem-comercial) * (1 - var(--duxem-refugio)));
+}
+.lector-grupo-duxem-refugio {
+  opacity: var(--duxem-refugio);
+}
+
+/* Transición inmersiva */
+#lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-duxem-entrada,
+#lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-duxem-comercial,
+#lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-duxem-refugio {
+  transition: opacity 1.4s ease-out;
+}
+
+/* Ajustes individuales de personajes */
+@media (min-width: 1000px) {
+  .lector-duxem-saludo {
+    height: 95%;
+    left: 55%;
+    bottom: -4%;
+  }
+  .lector-duxem-comerciante {
+    height: 95%;
+    left: 55%;
+    bottom: -4%;
+  }
+  .lector-duxem-encargado {
+    height: 95%;
+    left: 55%;
+    bottom: -4%;
+  }
+}
+/* ACTO IV — DANTE Y GABRIEL */
+#lector-dante-refugio {
+  background-image: url('assets/historia/capitulo1/Acto4_Habitacion_Refugio.webp');
+  opacity: var(--dante-refugio, 0);
+}
+
+#lector-dante-depa {
+  background-image: url('assets/historia/capitulo1/Acto4_Departamento_Dante.webp');
+  opacity: var(--dante-depa, 0);
+}
+
+.lector-grupo-duxem-refugio {
+  opacity: calc(var(--duxem-refugio, 0) * (1 - var(--dante-refugio, 0)));
+}
+
+.lector-grupo-dante-refugio {
+  opacity: calc(var(--dante-refugio, 0) * (1 - var(--dante-depa, 0)));
+}
+
+.lector-grupo-dante-depa {
+  opacity: var(--dante-depa, 0);
+}
+
+.lector-dante-reencuentro {
+  left: 72%;
+  height: 90%;
+  bottom: -4%;
+}
+
+.lector-gabriel-reencuentro {
+  left: 36%;
+  height: 90%;
+  bottom: -4%;
+}
+
+.lector-dante-conversacion {
+  left: 42%;
+  height: 90%;
+  bottom: -4%;
+}
+
+.lector-gabriel-conversacion {
+  left: 72%;
+  height: 90%;
+  bottom: -4%;
+}
+
+#lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-dante-refugio,
+#lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-dante-depa {
+  transition: opacity 1.4s ease-out;
+}
+#lector-dante-ventana {
+  background-image: url('assets/historia/capitulo1/Acto4_Departamento_Ventana.webp');
+  opacity: var(--dante-ventana, 0);
+}
+
+.lector-grupo-dante-depa {
+  opacity: calc(var(--dante-depa, 0) * (1 - var(--dante-ventana, 0)));
+}
+
+.lector-grupo-dante-ventana {
+  opacity: var(--dante-ventana, 0);
+}
+
+.lector-dante-gabriel-ventana {
+  height: 90%;
+  left: 55%;
+  bottom: -5%;
+}
+
+#lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-dante-ventana {
+  transition: opacity 1.4s ease-out;
+}
+/* ACTO V — Palacio de Gobierno */
+#lector-palacio {
+  background-image: url('assets/historia/capitulo1/Acto5_Palacio_Exterior.webp');
+  opacity: var(--palacio, 0);
+}
+
+#lector-senado {
+  background-image: url('assets/historia/capitulo1/Acto5_Sala_Senado.webp');
+  opacity: var(--senado, 0);
+}
+
+#lector-revelacion {
+  background-image: url('assets/historia/capitulo1/Acto5_Revelacion_Proyecto.webp');
+  opacity: var(--revelacion, 0);
+}
+
+/* Transición entre escenas */
+#lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-palacio,
+#lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-senado,
+#lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-revelacion {
+  transition: opacity 1.4s ease-out;
+}
+
+.lector-grupo-dante-ventana {
+  opacity: calc(var(--dante-ventana, 0) * (1 - var(--palacio, 0)));
+}
+
+.lector-grupo-palacio {
+  opacity: calc(var(--palacio, 0) * (1 - var(--senado, 0)));
+}
+
+.lector-grupo-senado {
+  opacity: calc(var(--senado, 0) * (1 - var(--revelacion, 0)));
+}
+
+.lector-grupo-revelacion {
+  opacity: var(--revelacion, 0);
+}
+
+/* Posiciones iniciales: ajustables */
+.lector-reporteros {
+  height: 40%;
+  left: 27%;
+  bottom: 10%;
+  z-index: 1;
+}
+
+.lector-funcionarios {
+  height: 65%;
+  left: 75%;
+  bottom: -4%;
+  z-index: 2;
+}
+
+.lector-cooper {
+  height: 95%;
+  left: 50%;
+  bottom: -4%;
+}
+
+.lector-ceroni {
+  height: 95%;
+  left: 50%;
+  bottom: -4%;
+}
+/* Destello de la cámara de prensa */
+.lector-grupo-palacio::after {
+  content: "";
+  position: absolute;
+  left: 25%;
+  top: 56%;
+  width: 80px;
+  height: 80px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(210, 230, 255, 0.5) 30%,
+    transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+#lector-capitulo:not(.sin-movimiento) .lector-grupo-palacio::after {
+  animation: lector-flash-prensa 4s ease-in-out infinite;
+}
+
+@keyframes lector-flash-prensa {
+  0%, 82%, 100% { opacity: 0; }
+  88% { opacity: 0.45; }
+  96% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lector-capitulo .lector-grupo-palacio::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+/* ACTO VI — Azotea */
+#lector-azotea {
+  background-image: url('assets/historia/capitulo1/Acto6_Azotea.webp');
+  opacity: var(--azotea, 0);
+}
+
+#lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-azotea,
+#lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-soldados {
+  transition: opacity 1.4s ease-out;
+}
+
+.lector-grupo-revelacion {
+  opacity: calc(var(--revelacion, 0) * (1 - var(--azotea, 0)));
+}
+
+.lector-grupo-azotea-espionaje {
+  opacity: calc(var(--azotea, 0) * (1 - var(--azotea-rendicion, 0)));
+}
+
+.lector-grupo-azotea-rendicion {
+  opacity: var(--azotea-rendicion, 0);
+}
+
+/* Hermanos — posiciones ajustables */
+.lector-agentes-espionaje {
+  height: 82%;
+  left: 32%;
+  bottom: 0%;
+}
+
+.lector-agentes-rendicion {
+  height: 82%;
+  left: 40%;
+  bottom: 0%;
+}
+
+/* Maletín — capa independiente */
+.lector-maletin {
+  position: absolute;
+  width: 18%;
+  height: auto;
+  left: 2%;
+  bottom: 3%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Soldados — lado izquierdo, sin desplazar el texto */
+#lector-soldados {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 70%;
+  width: auto;
+  max-width: none;
+  opacity: var(--azotea-rendicion, 0);
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (min-width: 1000px) {
+  #lector-soldados { display: block; }
+}
+
+#lector-capitulo:has(#lector-personajes[hidden]) #lector-soldados {
+  display: none;
+}
+/* Cierre del capítulo — azotea vacía */
+#lector-capitulo:not(.modo-libro) .lector-grupo-azotea-rendicion,
+#lector-capitulo:not(.modo-libro) #lector-soldados {
+  opacity: calc(var(--azotea-rendicion, 0) * (1 - var(--cierre, 0)));
+}
+
+#lector-capitulo:not(.modo-libro) #lector-azotea {
+  filter: brightness(calc(1 - 0.24 * var(--cierre, 0)));
+}
+
+#lector-capitulo:not(.modo-libro):not(.sin-movimiento) #lector-azotea {
+  transition: opacity 1.4s ease-out, filter 1.4s ease-out;
+}
+/* Brújula fija del mapa */
+.brujula-mapa {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 3;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  width: 90px;
+  height: 90px;
+  color: #c3e8ff;
+  text-shadow: 0 1px 5px #000;
+  font-size: 13px;
+  pointer-events: none;
+}
+.brujula-mapa .norte { grid-area: 1 / 2; }
+.brujula-mapa .oeste { grid-area: 2 / 1; }
+.brujula-mapa .centro { grid-area: 2 / 2; font-size: 32px; }
+.brujula-mapa .este { grid-area: 2 / 3; }
+.brujula-mapa .sur { grid-area: 3 / 2; }
+
+/* Cursor de arrastre */
+.visor-mapa { cursor: grab; user-select: none; }
+.visor-mapa.arrastrando { cursor: grabbing; }
